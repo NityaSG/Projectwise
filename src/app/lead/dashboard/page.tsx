@@ -23,7 +23,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { getTasks, getTeamMemberUpdates, summarizeProjectStatus } from "@/lib/firebase"
+import { getTasks, getTeamMemberUpdates } from "@/lib/firebase"
+import { summarizeProjectStatus } from "@/ai/flows/summarize-project-status"
 import { TaskTable } from "@/components/task-table"
 import Link from "next/link"
 
