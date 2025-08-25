@@ -9,7 +9,8 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
+import { getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates } from '../tools/project-data-tools';
 
 const QueryFirebaseDataInputSchema = z.object({
   query: z.string().describe('The natural language query about the project data.'),
@@ -17,8 +18,8 @@ const QueryFirebaseDataInputSchema = z.object({
 export type QueryFirebaseDataInput = z.infer<typeof QueryFirebaseDataInputSchema>;
 
 const QueryFirebaseDataOutputSchema = z.object({
-  firebaseQuery: z.string().describe('The Firebase query generated from the natural language query.'),
-  results: z.string().describe('The results from the Firebase query.'),
+  firebaseQuery: z.string().describe('The Firebase query generated from the natural language query. If a tool was used, this can be the tool name.'),
+  results: z.string().describe('The results from the Firebase query or tool call.'),
 });
 export type QueryFirebaseDataOutput = z.infer<typeof QueryFirebaseDataOutputSchema>;
 
@@ -29,15 +30,15 @@ export async function queryFirebaseData(input: QueryFirebaseDataInput): Promise<
 const queryFirebaseDataPrompt = ai.definePrompt({
   name: 'queryFirebaseDataPrompt',
   input: {schema: QueryFirebaseDataInputSchema},
-  output: {schema: QueryFirebaseDataOutputSchema},
-  prompt: `You are an AI assistant that translates natural language queries into Firebase queries.
+  system: `You are an expert project management assistant. Your role is to answer questions about projects, tasks, and team members based on the provided data.
 
-  Translate the following natural language query into a Firebase query:
-  {{query}}
+  Use the available tools to answer the user's questions. If you don't have a tool that can answer the question, say so. Do not make up information.
 
-  Return the Firebase query and the results from the query.
+  When you use a tool, briefly explain what you are doing. For example, if you use the 'getProjectTasks' tool, say something like "I am looking up the project tasks...".
+
+  After you have the information from the tool, present it to the user in a clear and concise way. Format lists as bullet points.
   `,
-  tools: [],
+  tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates],
 });
 
 const queryFirebaseDataFlow = ai.defineFlow(
@@ -47,12 +48,22 @@ const queryFirebaseDataFlow = ai.defineFlow(
     outputSchema: QueryFirebaseDataOutputSchema,
   },
   async input => {
-    const {output} = await queryFirebaseDataPrompt(input);
-    // TODO: Actually connect to firebase and execute the query.
-    // This is just a placeholder.
-    return {
-      firebaseQuery: output!.firebaseQuery,
-      results: 'PLACEHOLDER - Firebase query results will be shown here.',
-    };
+    const llmResponse = await queryFirebaseDataPrompt(input);
+    const toolResponse = llmResponse.toolRequest;
+
+    if (toolResponse) {
+      const toolResult = await toolResponse.run();
+      const responseWithToolResult = await llmResponse.send(toolResult);
+
+      return {
+        firebaseQuery: toolResponse.name,
+        results: responseWithToolResult.text,
+      }
+    } else {
+        return {
+            firebaseQuery: 'No query generated',
+            results: llmResponse.text,
+        }
+    }
   }
 );
