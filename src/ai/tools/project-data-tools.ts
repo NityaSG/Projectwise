@@ -5,7 +5,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { getTasks, getTeamMembers, getProjectLead, getMemberTasks, getDailyUpdates, updateTask } from '@/lib/firebase';
+import { getTasks, getTeamMembers, getProjectLead, getMemberTasks, getDailyUpdates, updateTask, addTask, deleteTask } from '@/lib/firebase';
 import { z } from 'zod';
 
 export const getProjectTasks = ai.defineTool(
@@ -66,10 +66,37 @@ export const getTeamMemberDailyUpdates = ai.defineTool(
     }
 );
 
+export const createProjectTask = ai.defineTool(
+    {
+        name: 'createProjectTask',
+        description: 'Create a new task in the project.',
+        inputSchema: z.object({
+            taskName: z.string().describe("The name of the new task."),
+            owner: z.array(z.string()).optional().describe("A list of owners for the task."),
+            priority: z.enum(["High", "Medium", "Low"]).optional().nullable().describe("The priority of the task."),
+            status: z.enum(["Completed", "In Progress", "On hold", "Not Started", "Terminated"]).optional().nullable().describe("The status of the task."),
+            dueDate: z.string().optional().describe('Date in YYYY-MM-DD format.'),
+        }),
+        outputSchema: z.any(),
+    },
+    async (taskData) => {
+        const fullTaskData = {
+            ...taskData,
+            startDate: new Date().toISOString().split('T')[0],
+            percentComplete: taskData.status === 'Completed' ? 100 : 0,
+            dependsOn: null,
+            blockers: null,
+            nextSteps: null,
+            notes: null,
+        };
+        return await addTask(fullTaskData);
+    }
+);
+
 export const updateProjectTask = ai.defineTool(
     {
         name: 'updateProjectTask',
-        description: 'Update a task in the project.',
+        description: 'Update an existing task in the project.',
         inputSchema: z.object({
             taskId: z.string().describe('The ID of the task to update. For example, T001.'),
             updates: z.object({
@@ -88,5 +115,19 @@ export const updateProjectTask = ai.defineTool(
     },
     async ({ taskId, updates }) => {
         return await updateTask(taskId, updates);
+    }
+);
+
+export const deleteProjectTask = ai.defineTool(
+    {
+        name: 'deleteProjectTask',
+        description: 'Delete a task from the project.',
+        inputSchema: z.object({
+            taskId: z.string().describe('The ID of the task to delete. For example, T001.'),
+        }),
+        outputSchema: z.any(),
+    },
+    async ({ taskId }) => {
+        return await deleteTask(taskId);
     }
 );

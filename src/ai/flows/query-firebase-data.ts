@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -10,7 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
-import { getAllTeamMembers, getProjectTasks, getTasksByOwner, getTeamMemberDailyUpdates, getTheProjectLead, updateProjectTask } from '../tools/project-data-tools';
+import { createProjectTask, deleteProjectTask, getAllTeamMembers, getProjectTasks, getTasksByOwner, getTeamMemberDailyUpdates, getTheProjectLead, updateProjectTask } from '../tools/project-data-tools';
 
 const QueryFirebaseDataInputSchema = z.object({
   query: z.string().describe('The natural language query about the project data.'),
@@ -37,12 +38,12 @@ const queryFirebaseDataFlow = ai.defineFlow(
     const llmResponse = await ai.generate({
       prompt: query,
       model: ai.model,
-      tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates, updateProjectTask],
-      system: `You are an expert project management assistant. Your role is to answer questions about projects, tasks, and team members based on the provided data. You can also update tasks.
+      tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates, createProjectTask, updateProjectTask, deleteProjectTask],
+      system: `You are an expert project management assistant. Your role is to answer questions about projects, tasks, and team members based on the provided data. You can also create, update, and delete tasks.
 
 Use the available tools to answer the user's questions. If you don't have a tool that can answer the question, say so. Do not make up information.
 
-When you use a tool, briefly explain what you are doing. For example, if you use the 'getProjectTasks' tool, say something like "I am looking up the project tasks...". If you update a task, confirm that the update was successful.
+When you use a tool, briefly explain what you are doing. For example, if you use the 'getProjectTasks' tool, say something like "I am looking up the project tasks...". If you create, update, or delete a task, confirm that the action was successful.
 
 After you have the information from the tool, present it to the user in a clear and concise way. Format lists as bullet points.
 `
@@ -54,7 +55,7 @@ After you have the information from the tool, present it to the user in a clear 
         const responseWithToolResult = await ai.generate({
             prompt: query,
             model: ai.model,
-            tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates, updateProjectTask],
+            tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates, createProjectTask, updateProjectTask, deleteProjectTask],
             context: [
                 llmResponse.request,
                 llmResponse.response,
