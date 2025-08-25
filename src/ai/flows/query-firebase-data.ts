@@ -9,7 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {generate} from 'genkit';
+import {generate} from 'genkit/ai';
 import {z} from 'zod';
 import { getAllTeamMembers, getProjectTasks, getTasksByOwner, getTeamMemberDailyUpdates, getTheProjectLead } from '../tools/project-data-tools';
 
@@ -59,7 +59,7 @@ After you have the information from the tool, present it to the user in a clear 
             context: [
                 llmResponse.request,
                 llmResponse.response,
-                { toolResult: toolResponse },
+                { role: 'tool', content: toolResponse },
             ]
         });
 
