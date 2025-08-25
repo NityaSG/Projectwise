@@ -9,7 +9,6 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {generate} from 'genkit/ai';
 import {z} from 'zod';
 import { getAllTeamMembers, getProjectTasks, getTasksByOwner, getTeamMemberDailyUpdates, getTheProjectLead } from '../tools/project-data-tools';
 
@@ -35,7 +34,7 @@ const queryFirebaseDataFlow = ai.defineFlow(
     outputSchema: QueryFirebaseDataOutputSchema,
   },
   async ({ query }) => {
-    const llmResponse = await generate({
+    const llmResponse = await ai.generate({
       prompt: query,
       model: ai.model,
       tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates],
@@ -52,7 +51,7 @@ After you have the information from the tool, present it to the user in a clear 
     const toolRequest = llmResponse.toolRequest();
     if (toolRequest) {
         const toolResponse = await toolRequest.run();
-        const responseWithToolResult = await generate({
+        const responseWithToolResult = await ai.generate({
             prompt: query,
             model: ai.model,
             tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates],
