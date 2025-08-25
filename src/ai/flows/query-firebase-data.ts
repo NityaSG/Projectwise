@@ -48,7 +48,7 @@ After you have the information from the tool, present it to the user in a clear 
 `
     });
 
-    const toolRequest = llmResponse.toolRequest();
+    const toolRequest = llmResponse.toolRequest;
     if (toolRequest) {
         const toolResponse = await toolRequest.run();
         const responseWithToolResult = await ai.generate({
