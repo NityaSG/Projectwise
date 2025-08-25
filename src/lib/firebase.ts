@@ -16,7 +16,7 @@ const tasks: Task[] = [
 ];
 
 const teamMembers: TeamMember[] = [
-    { id: 'M001', name: 'Manoj', role: 'Project Lead' },
+    { id: 'M001', name: 'Praveen', role: 'Project Lead' },
     { id: 'M002', name: 'Adhirath', role: 'Project Member' },
     { id: 'M003', name: 'Prasanna', role: 'Project Member' },
     { id: 'M004', name: 'Yogeswara', role: 'Project Member' },
