@@ -46,7 +46,7 @@ export function Chatbot() {
     startTransition(async () => {
       const response = await queryFirebaseData({ 
         query: input,
-        history: newHistory.slice(-4) as any, // Sliding window of last 4 messages
+        history: newHistory.slice(-10) as any, // Sliding window of last 10 messages
        });
 
       const botDisplayMessage: DisplayMessage = {
@@ -66,7 +66,7 @@ export function Chatbot() {
       setDisplayMessages((prev) => [...prev, botDisplayMessage]);
 
       const botHistoryMessage: GenkitMessage = { role: "model", content: [{ text: response.results }]};
-      setHistory((prev) => [...prev, userHistoryMessage, botHistoryMessage].slice(-4));
+      setHistory((prev) => [...prev, userHistoryMessage, botHistoryMessage].slice(-10));
     });
   };
 
