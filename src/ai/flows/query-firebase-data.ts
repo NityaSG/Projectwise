@@ -9,8 +9,9 @@
  */
 
 import {ai} from '@/ai/genkit';
+import {generate} from 'genkit';
 import {z} from 'zod';
-import { getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates } from '../tools/project-data-tools';
+import { getAllTeamMembers, getProjectTasks, getTasksByOwner, getTeamMemberDailyUpdates, getTheProjectLead } from '../tools/project-data-tools';
 
 const QueryFirebaseDataInputSchema = z.object({
   query: z.string().describe('The natural language query about the project data.'),
@@ -27,36 +28,44 @@ export async function queryFirebaseData(input: QueryFirebaseDataInput): Promise<
   return queryFirebaseDataFlow(input);
 }
 
-const queryFirebaseDataPrompt = ai.definePrompt({
-  name: 'queryFirebaseDataPrompt',
-  input: {schema: QueryFirebaseDataInputSchema},
-  system: `You are an expert project management assistant. Your role is to answer questions about projects, tasks, and team members based on the provided data.
-
-  Use the available tools to answer the user's questions. If you don't have a tool that can answer the question, say so. Do not make up information.
-
-  When you use a tool, briefly explain what you are doing. For example, if you use the 'getProjectTasks' tool, say something like "I am looking up the project tasks...".
-
-  After you have the information from the tool, present it to the user in a clear and concise way. Format lists as bullet points.
-  `,
-  tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates],
-});
-
 const queryFirebaseDataFlow = ai.defineFlow(
   {
     name: 'queryFirebaseDataFlow',
     inputSchema: QueryFirebaseDataInputSchema,
     outputSchema: QueryFirebaseDataOutputSchema,
   },
-  async input => {
-    const llmResponse = await queryFirebaseDataPrompt(input);
-    const toolResponse = llmResponse.toolRequest;
+  async ({ query }) => {
+    const llmResponse = await generate({
+      prompt: query,
+      model: ai.model,
+      tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates],
+      system: `You are an expert project management assistant. Your role is to answer questions about projects, tasks, and team members based on the provided data.
 
-    if (toolResponse) {
-      const toolResult = await toolResponse.run();
-      const responseWithToolResult = await llmResponse.send(toolResult);
+Use the available tools to answer the user's questions. If you don't have a tool that can answer the question, say so. Do not make up information.
+
+When you use a tool, briefly explain what you are doing. For example, if you use the 'getProjectTasks' tool, say something like "I am looking up the project tasks...".
+
+After you have the information from the tool, present it to the user in a clear and concise way. Format lists as bullet points.
+`
+    });
+
+    const toolRequest = llmResponse.toolRequest();
+    if (toolRequest) {
+        const toolResponse = await toolRequest.run();
+        const responseWithToolResult = await generate({
+            prompt: query,
+            model: ai.model,
+            tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates],
+            context: [
+                llmResponse.request,
+                llmResponse.response,
+                { toolResult: toolResponse },
+            ]
+        });
+
 
       return {
-        firebaseQuery: toolResponse.name,
+        firebaseQuery: toolRequest.name,
         results: responseWithToolResult.text,
       }
     } else {
