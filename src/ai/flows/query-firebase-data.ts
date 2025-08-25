@@ -10,7 +10,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
-import { getAllTeamMembers, getProjectTasks, getTasksByOwner, getTeamMemberDailyUpdates, getTheProjectLead } from '../tools/project-data-tools';
+import { getAllTeamMembers, getProjectTasks, getTasksByOwner, getTeamMemberDailyUpdates, getTheProjectLead, updateProjectTask } from '../tools/project-data-tools';
 
 const QueryFirebaseDataInputSchema = z.object({
   query: z.string().describe('The natural language query about the project data.'),
@@ -37,12 +37,12 @@ const queryFirebaseDataFlow = ai.defineFlow(
     const llmResponse = await ai.generate({
       prompt: query,
       model: ai.model,
-      tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates],
-      system: `You are an expert project management assistant. Your role is to answer questions about projects, tasks, and team members based on the provided data.
+      tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates, updateProjectTask],
+      system: `You are an expert project management assistant. Your role is to answer questions about projects, tasks, and team members based on the provided data. You can also update tasks.
 
 Use the available tools to answer the user's questions. If you don't have a tool that can answer the question, say so. Do not make up information.
 
-When you use a tool, briefly explain what you are doing. For example, if you use the 'getProjectTasks' tool, say something like "I am looking up the project tasks...".
+When you use a tool, briefly explain what you are doing. For example, if you use the 'getProjectTasks' tool, say something like "I am looking up the project tasks...". If you update a task, confirm that the update was successful.
 
 After you have the information from the tool, present it to the user in a clear and concise way. Format lists as bullet points.
 `
@@ -54,7 +54,7 @@ After you have the information from the tool, present it to the user in a clear 
         const responseWithToolResult = await ai.generate({
             prompt: query,
             model: ai.model,
-            tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates],
+            tools: [getProjectTasks, getAllTeamMembers, getTheProjectLead, getTasksByOwner, getTeamMemberDailyUpdates, updateProjectTask],
             context: [
                 llmResponse.request,
                 llmResponse.response,

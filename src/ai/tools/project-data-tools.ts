@@ -5,7 +5,7 @@
  */
 
 import { ai } from '@/ai/genkit';
-import { getTasks, getTeamMembers, getProjectLead, getMemberTasks, getDailyUpdates } from '@/lib/firebase';
+import { getTasks, getTeamMembers, getProjectLead, getMemberTasks, getDailyUpdates, updateTask } from '@/lib/firebase';
 import { z } from 'zod';
 
 export const getProjectTasks = ai.defineTool(
@@ -63,5 +63,30 @@ export const getTeamMemberDailyUpdates = ai.defineTool(
     },
     async () => {
         return await getDailyUpdates();
+    }
+);
+
+export const updateProjectTask = ai.defineTool(
+    {
+        name: 'updateProjectTask',
+        description: 'Update a task in the project.',
+        inputSchema: z.object({
+            taskId: z.string().describe('The ID of the task to update. For example, T001.'),
+            updates: z.object({
+                taskName: z.string().optional(),
+                owner: z.array(z.string()).optional(),
+                priority: z.enum(["High", "Medium", "Low"]).optional().nullable(),
+                status: z.enum(["Completed", "In Progress", "On hold", "Not Started", "Terminated"]).optional().nullable(),
+                dueDate: z.string().optional().describe('Date in YYYY-MM-DD format.'),
+                percentComplete: z.number().min(0).max(100).optional().nullable(),
+                notes: z.string().optional(),
+                blockers: z.string().optional().nullable(),
+                nextSteps: z.string().optional().nullable(),
+            }).describe('The fields of the task to update.'),
+        }),
+        outputSchema: z.any(),
+    },
+    async ({ taskId, updates }) => {
+        return await updateTask(taskId, updates);
     }
 );
