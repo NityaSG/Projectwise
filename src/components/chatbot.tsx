@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect, useTransition } from "react";
@@ -46,7 +47,7 @@ export function Chatbot() {
     startTransition(async () => {
       const response = await queryFirebaseData({ 
         query: input,
-        history: newHistory.slice(-10) as any, // Sliding window of last 10 messages
+        history: newHistory as any,
        });
 
       const botDisplayMessage: DisplayMessage = {
@@ -66,6 +67,7 @@ export function Chatbot() {
       setDisplayMessages((prev) => [...prev, botDisplayMessage]);
 
       const botHistoryMessage: GenkitMessage = { role: "model", content: [{ text: response.results }]};
+      // Keep last 10 messages, user and model together
       setHistory((prev) => [...prev, userHistoryMessage, botHistoryMessage].slice(-10));
     });
   };
