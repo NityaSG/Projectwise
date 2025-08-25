@@ -17,7 +17,6 @@ export interface TeamMember {
   id: string;
   name: string;
   role: 'Project Lead' | 'Project Member';
-  avatar: string;
   dailyUpdate?: DailyUpdate;
 }
 

@@ -16,12 +16,12 @@ const tasks: Task[] = [
 ];
 
 const teamMembers: TeamMember[] = [
-    { id: 'M001', name: 'Manoj', role: 'Project Lead', avatar: 'https://i.pravatar.cc/150?u=manoj' },
-    { id: 'M002', name: 'Adhirath', role: 'Project Member', avatar: 'https://i.pravatar.cc/150?u=adhirath' },
-    { id: 'M003', name: 'Prasanna', role: 'Project Member', avatar: 'https://i.pravatar.cc/150?u=prasanna' },
-    { id: 'M004', name: 'Yogeswara', role: 'Project Member', avatar: 'https://i.pravatar.cc/150?u=yogeswara' },
-    { id: 'M005', name: 'Aanandhini', role: 'Project Member', avatar: 'https://i.pravatar.cc/150?u=aanandhini' },
-    { id: 'M006', name: 'C4L Team', role: 'Project Member', avatar: 'https://i.pravatar.cc/150?u=c4l' },
+    { id: 'M001', name: 'Manoj', role: 'Project Lead' },
+    { id: 'M002', name: 'Adhirath', role: 'Project Member' },
+    { id: 'M003', name: 'Prasanna', role: 'Project Member' },
+    { id: 'M004', name: 'Yogeswara', role: 'Project Member' },
+    { id: 'M005', name: 'Aanandhini', role: 'Project Member' },
+    { id: 'M006', name: 'C4L Team', role: 'Project Member' },
 ];
 
 const dailyUpdates: DailyUpdate[] = [

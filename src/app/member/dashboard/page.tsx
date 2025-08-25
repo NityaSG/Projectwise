@@ -3,7 +3,7 @@ import { useEffect, useState, useTransition } from "react";
 import { getMemberTasks, getProjectLead } from "@/lib/firebase";
 import { TaskTable } from "@/components/task-table";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -95,7 +95,6 @@ export default function MemberDashboard() {
             </CardHeader>
             <CardContent className="flex items-center gap-4">
               <Avatar className="h-16 w-16">
-                <AvatarImage src={lead.avatar} alt={lead.name} />
                 <AvatarFallback>{lead.name.charAt(0)}</AvatarFallback>
               </Avatar>
               <div>

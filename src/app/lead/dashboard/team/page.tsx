@@ -1,7 +1,7 @@
 import { getTeamMembers, getDailyUpdates } from '@/lib/firebase';
 import type { TeamMember, DailyUpdate } from '@/lib/types';
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from '@/components/ui/card';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 
 export default async function TeamPage() {
@@ -26,7 +26,6 @@ export default async function TeamPage() {
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-4">
                                     <Avatar className="h-12 w-12">
-                                        <AvatarImage src={member.avatar} />
                                         <AvatarFallback>{member.name.charAt(0)}</AvatarFallback>
                                     </Avatar>
                                     <div>
