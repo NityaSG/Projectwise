@@ -8,14 +8,16 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { queryFirebaseData } from "@/ai/flows/query-firebase-data";
 import { cn } from "@/lib/utils";
+import type { Message as GenkitMessage } from 'genkit';
 
-interface Message {
+interface DisplayMessage {
   role: "user" | "bot";
   content: React.ReactNode;
 }
 
 export function Chatbot() {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [displayMessages, setDisplayMessages] = useState<DisplayMessage[]>([]);
+  const [history, setHistory] = useState<GenkitMessage[]>([]);
   const [input, setInput] = useState("");
   const [isPending, startTransition] = useTransition();
   const scrollAreaRef = useRef<HTMLDivElement>(null);
@@ -27,33 +29,44 @@ export function Chatbot() {
         behavior: "smooth",
       });
     }
-  }, [messages]);
+  }, [displayMessages]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!input || isPending) return;
 
-    const userMessage: Message = { role: "user", content: input };
-    setMessages((prev) => [...prev, userMessage]);
+    const userDisplayMessage: DisplayMessage = { role: "user", content: input };
+    setDisplayMessages((prev) => [...prev, userDisplayMessage]);
+
+    const userHistoryMessage: GenkitMessage = { role: "user", content: [{ text: input }]};
+    const newHistory = [...history, userHistoryMessage];
+
     setInput("");
 
     startTransition(async () => {
-      const response = await queryFirebaseData({ query: input });
-      const botMessage: Message = {
+      const response = await queryFirebaseData({ 
+        query: input,
+        history: newHistory.slice(-4) as any, // Sliding window of last 4 messages
+       });
+
+      const botDisplayMessage: DisplayMessage = {
         role: "bot",
         content: (
           <div>
             <p className="mb-2">{response.results}</p>
             <details>
-              <summary className="cursor-pointer text-sm text-muted-foreground">Show generated query</summary>
+              <summary className="cursor-pointer text-sm text-muted-foreground">Show AI details</summary>
               <pre className="mt-2 p-2 bg-muted rounded-md text-xs font-code overflow-x-auto">
-                <code>{response.firebaseQuery}</code>
+                <code>Tool Used: {response.firebaseQuery}</code>
               </pre>
             </details>
           </div>
         ),
       };
-      setMessages((prev) => [...prev, botMessage]);
+      setDisplayMessages((prev) => [...prev, botDisplayMessage]);
+
+      const botHistoryMessage: GenkitMessage = { role: "model", content: [{ text: response.results }]};
+      setHistory((prev) => [...prev, userHistoryMessage, botHistoryMessage].slice(-4));
     });
   };
 
@@ -68,7 +81,7 @@ export function Chatbot() {
       <CardContent className="flex-grow overflow-hidden">
         <ScrollArea className="h-full pr-4" ref={scrollAreaRef}>
           <div className="space-y-4">
-            {messages.map((message, index) => (
+            {displayMessages.map((message, index) => (
               <div
                 key={index}
                 className={cn(
